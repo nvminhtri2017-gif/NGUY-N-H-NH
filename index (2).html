@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ôn tập Cuối kì Địa lí 8</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Tùy chỉnh thanh cuộn cho mượt */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        /* Hiệu ứng chọn đáp án */
+        .option-label {
+            transition: all 0.15s ease-in-out;
+        }
+        .option-radio:checked + .option-label {
+            background-color: #eff6ff;
+            border-color: #2563eb;
+            color: #1e40af;
+            font-weight: 600;
+            box-shadow: 0 0 0 1px #2563eb;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Thanh điều hướng / Header cố định -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <h1 id="header-title" class="text-base sm:text-lg font-extrabold text-blue-700 truncate">
+                    Ôn tập Địa lí 8
+                </h1>
+                <p id="header-subtitle" class="text-xs text-slate-500 truncate">
+                    Lịch sử và Địa lí (Phân môn Địa lí)
+                </p>
+            </div>
+            <!-- Đồng hồ đếm ngược (chỉ hiện khi đang làm bài) -->
+            <div id="timer-container" class="hidden flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl shrink-0">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span id="timer-display" class="font-mono font-bold text-base sm:text-lg">20:00</span>
+            </div>
+        </div>
+        <!-- Thanh tiến độ trả lời (chỉ hiện khi đang làm bài) -->
+        <div id="progress-wrapper" class="hidden w-full bg-slate-100 h-1.5">
+            <div id="progress-bar" class="bg-blue-600 h-1.5 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-4 py-6">
+
+        <!-- MÀN HÌNH 1: CHỌN MÃ ĐỀ (Hiện khi không có tham số ?made=... trên URL) -->
+        <section id="screen-select" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center">
+                <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">HỆ THỐNG ÔN TẬP CUỐI KÌ ĐỊA LÍ 8</h2>
+                <p class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">
+                    Vui lòng chọn đúng mã đề được thầy giáo giao để bắt đầu làm bài. Mỗi đề gồm <strong>40 câu hỏi trắc nghiệm</strong>, thời gian làm bài <strong>20 phút</strong>.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <a href="?made=101" onclick="selectExamCode('101'); return false;" class="block bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-400 rounded-2xl p-5 shadow-sm transition group cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-lg mb-2">40 câu • 20 phút</span>
+                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700">Mã đề 101_Ôn tập</h3>
+                        </div>
+                        <span class="w-10 h-10 rounded-full bg-slate-100 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition">➔</span>
+                    </div>
+                </a>
+                <a href="?made=102" onclick="selectExamCode('102'); return false;" class="block bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-400 rounded-2xl p-5 shadow-sm transition group cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg mb-2">40 câu • 20 phút</span>
+                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-emerald-700">Mã đề 102_Ôn tập</h3>
+                        </div>
+                        <span class="w-10 h-10 rounded-full bg-slate-100 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition">➔</span>
+                    </div>
+                </a>
+                <a href="?made=103" onclick="selectExamCode('103'); return false;" class="block bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-400 rounded-2xl p-5 shadow-sm transition group cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 bg-purple-100 text-purple-700 text-xs font-bold rounded-lg mb-2">40 câu • 20 phút</span>
+                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-purple-700">Mã đề 103_Ôn tập</h3>
+                        </div>
+                        <span class="w-10 h-10 rounded-full bg-slate-100 group-hover:bg-purple-600 group-hover:text-white flex items-center justify-center transition">➔</span>
+                    </div>
+                </a>
+                <a href="?made=104" onclick="selectExamCode('104'); return false;" class="block bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-400 rounded-2xl p-5 shadow-sm transition group cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 bg-amber-100 text-amber-700 text-xs font-bold rounded-lg mb-2">40 câu • 20 phút</span>
+                            <h3 class="text-lg font-bold text-slate-900 group-hover:text-amber-700">Mã đề 104_Ôn tập</h3>
+                        </div>
+                        <span class="w-10 h-10 rounded-full bg-slate-100 group-hover:bg-amber-600 group-hover:text-white flex items-center justify-center transition">➔</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 2: NHẬP THÔNG TIN HỌC SINH & QUY ĐỊNH -->
+        <section id="screen-start" class="hidden max-w-xl mx-auto">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="text-center mb-6">
+                    <span class="inline-block px-3 py-1 bg-blue-100 text-blue-700 font-bold text-xs rounded-full uppercase tracking-wide mb-2">
+                        Kiểm tra ôn tập cuối kì
+                    </span>
+                    <h2 id="start-title" class="text-2xl font-extrabold text-slate-900">Mã đề 101_Ôn tập</h2>
+                    <p class="text-slate-500 text-sm mt-1">Môn: Lịch sử và Địa lí (Phân môn Địa lí) – Lớp 8</p>
+                </div>
+
+                <!-- Thông báo nếu đã làm bài trên thiết bị này -->
+                <div id="already-done-alert" class="hidden mb-6 bg-red-50 border border-red-200 rounded-xl p-4 text-red-800 text-sm">
+                    <p class="font-bold mb-1">⚠️ Thiết bị này đã hoàn thành bài làm!</p>
+                    <p>Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong> trên một thiết bị cho mã đề này.</p>
+                    <button id="btn-view-old-result" type="button" class="mt-3 w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 px-4 rounded-xl transition">
+                        Xem lại kết quả & Đáp án
+                    </button>
+                </div>
+
+                <form id="start-form" class="space-y-4">
+                    <div>
+                        <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Họ và tên học sinh <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="student-name" required placeholder="Ví dụ: Nguyễn Văn An"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-base transition">
+                    </div>
+
+                    <div>
+                        <label for="student-class" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Lớp <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="student-class" required placeholder="Ví dụ: 8A1"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-base transition">
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs sm:text-sm text-slate-600 space-y-1.5">
+                        <p class="font-bold text-slate-800 mb-1">📌 Lưu ý quan trọng:</p>
+                        <p>• Số lượng: <strong>40 câu hỏi</strong> trắc nghiệm nhiều lựa chọn.</p>
+                        <p>• Thời gian làm bài: <strong>20 phút</strong> (hết giờ hệ thống tự động nộp bài).</p>
+                        <p>• Phải hoàn thành <strong>đủ 40 câu</strong> mới có thể bấm nút Nộp bài.</p>
+                        <p>• Mỗi thiết bị chỉ được làm <strong>1 lần duy nhất</strong> cho mã đề này.</p>
+                    </div>
+
+                    <button type="submit" id="btn-start"
+                        class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base py-3.5 px-6 rounded-xl shadow-md shadow-blue-200 transition">
+                        BẮT ĐẦU LÀM BÀI
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 3: LÀM BÀI THI -->
+        <section id="screen-quiz" class="hidden space-y-5 pb-24">
+            <!-- Thông tin thí sinh tóm tắt -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div>
+                    <span class="text-slate-500">Học sinh:</span>
+                    <strong id="quiz-student-info" class="text-slate-900 ml-1">...</strong>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-slate-500">Đã làm:</span>
+                    <span id="answered-count" class="font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-lg">0 / 40</span>
+                </div>
+            </div>
+
+            <!-- Danh sách 40 câu hỏi sẽ được render bằng JS -->
+            <div id="questions-container" class="space-y-4"></div>
+
+            <!-- Nút nộp bài ở cuối trang -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 text-center space-y-3">
+                <p id="submit-warning" class="text-sm text-amber-700 font-medium"></p>
+                <button type="button" id="btn-submit-quiz"
+                    class="w-full sm:w-auto min-w-[260px] bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base py-3.5 px-8 rounded-xl shadow-md shadow-emerald-200 transition">
+                    NỘP BÀI & XEM ĐIỂM
+                </button>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 4: KẾT QUẢ & XEM ĐÁP ÁN -->
+        <section id="screen-result" class="hidden space-y-6 pb-16">
+            <!-- Thẻ tổng điểm -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-center">
+                <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-blue-50 border-4 border-blue-600 mb-4">
+                    <span id="result-score" class="text-3xl font-extrabold text-blue-700">0.0</span>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">HOÀN THÀNH BÀI LÀM!</h2>
+                <p id="result-meta" class="text-slate-600 text-sm mt-1">Mã đề 101_Ôn tập</p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 text-left">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <p class="text-xs text-slate-500">Họ và tên</p>
+                        <p id="res-name" class="font-bold text-slate-900 text-sm truncate">...</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <p class="text-xs text-slate-500">Lớp</p>
+                        <p id="res-class" class="font-bold text-slate-900 text-sm truncate">...</p>
+                    </div>
+                    <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                        <p class="text-xs text-emerald-700">Số câu đúng</p>
+                        <p id="res-correct" class="font-bold text-emerald-800 text-sm">0 / 40</p>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                        <p class="text-xs text-amber-700">Thời gian nộp</p>
+                        <p id="res-time" class="font-bold text-amber-800 text-sm truncate">...</p>
+                    </div>
+                </div>
+
+                <!-- Nút COPY & GỬI ZALO THẦY -->
+                <div class="mt-6 pt-6 border-t border-slate-200 space-y-3">
+                    <button type="button" id="btn-zalo"
+                        class="w-full bg-[#0068FF] hover:bg-[#0055d4] active:scale-[0.99] text-white font-bold text-base py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.03 2 11c0 2.75 1.38 5.21 3.55 6.86L4.5 22l4.46-1.94C9.92 20.34 10.94 20.5 12 20.5c5.52 0 10-4.03 10-9.5S17.52 2 12 2zm1 13h-2v-2h2v2zm0-4h-2V7h2v4z"/>
+                        </svg>
+                        COPY KẾT QUẢ & MỞ ZALO THẦY (0917854679)
+                    </button>
+                    <p id="copy-feedback" class="text-xs text-emerald-600 font-semibold hidden">
+                        ✅ Đã copy sẵn kết quả điểm! Em hãy dán (Paste) và gửi cho thầy trong khung chat Zalo nhé.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Chi tiết đáp án -->
+            <div class="space-y-3">
+                <h3 class="text-lg font-bold text-slate-900 px-1">Chi tiết bài làm & Đáp án đúng</h3>
+                <div id="review-container" class="space-y-3"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hộp thông báo tùy chỉnh (Thay thế alert()) -->
+    <div id="toast-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl text-center space-y-4">
+            <div id="toast-icon" class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-2xl">
+                ⚠️
+            </div>
+            <h3 id="toast-title" class="text-lg font-bold text-slate-900">Thông báo</h3>
+            <p id="toast-message" class="text-sm text-slate-600"></p>
+            <button type="button" id="toast-close" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl transition">
+                Đã hiểu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * NGÂN HÀNG 40 CÂU HỎI ĐỊA LÍ 8 BÁM SÁT ĐỀ CƯƠNG
+         * Tỷ lệ: 20 câu nhận biết (50%), 12 câu thông hiểu (30%), 8 câu vận dụng (20%)
+         * Không hiển thị nhãn mức độ cho học sinh.
+         * answer: 0 (A), 1 (B), 2 (C), 3 (D)
+         */
+        const BASE_QUESTIONS = [
+            // --- PHẦN 1: 20 CÂU CƠ BẢN (NHẬN BIẾT) ---
+            {
+                q: "Nhiệt độ không khí trung bình năm trên cả nước ta (trừ vùng núi cao) là bao nhiêu?",
+                options: ["Dưới 18°C", "Từ 18°C đến 20°C", "Trên 20°C", "Trên 28°C"],
+                answer: 2
+            },
+            {
+                q: "Số giờ nắng trung bình năm ở nước ta đạt khoảng bao nhiêu giờ?",
+                options: ["800 – 1 200 giờ", "1 400 – 3 000 giờ", "3 200 – 4 000 giờ", "Dưới 1 000 giờ"],
+                answer: 1
+            },
+            {
+                q: "Độ ẩm không khí trung bình năm ở nước ta thường đạt mức nào?",
+                options: ["Dưới 60%", "Từ 60% đến 70%", "Từ 70% đến 80%", "Trên 80%"],
+                answer: 3
+            },
+            {
+                q: "Lượng mưa trung bình năm trên cả nước ta đạt khoảng bao nhiêu?",
+                options: ["500 – 1 000 mm", "1 000 – 1 500 mm", "1 500 – 2 000 mm", "3 000 – 4 000 mm"],
+                answer: 2
+            },
+            {
+                q: "Thời gian hoạt động của gió mùa mùa đông ở nước ta là từ tháng mấy đến tháng mấy?",
+                options: ["Tháng 5 đến tháng 10", "Tháng 11 đến tháng 4 năm sau", "Tháng 1 đến tháng 6", "Tháng 7 đến tháng 12"],
+                answer: 1
+            },
+            {
+                q: "Vào nửa đầu mùa đông, gió mùa Đông Bắc thổi vào miền Bắc nước ta gây ra thời tiết nào?",
+                options: ["Lạnh và khô", "Lạnh và ẩm", "Nóng và khô", "Nóng và ẩm"],
+                answer: 0
+            },
+            {
+                q: "Từ phía nam dãy Bạch Mã trở vào, vào mùa đông loại gió nào chiếm ưu thế?",
+                options: ["Gió mùa Đông Bắc", "Gió mùa Tây Nam", "Tín phong bán cầu Bắc", "Gió Tây khô nóng"],
+                answer: 2
+            },
+            {
+                q: "Ranh giới tự nhiên phân chia miền khí hậu phía Bắc và miền khí hậu phía Nam nước ta là dãy núi nào?",
+                options: ["Dãy Hoàng Liên Sơn", "Dãy Bạch Mã", "Dãy Trường Sơn Bắc", "Dãy Hoành Sơn"],
+                answer: 1
+            },
+            {
+                q: "Khí hậu Việt Nam phân hoá theo độ cao gồm bao nhiêu đai khí hậu?",
+                options: ["2 đai", "3 đai", "4 đai", "5 đai"],
+                answer: 1
+            },
+            {
+                q: "Đai ôn đới gió mùa trên núi ở nước ta nằm ở độ cao nào?",
+                options: ["Dưới 600 – 700 m", "Từ 1 000 m đến 2 000 m", "Từ 2 600 m trở lên", "Dưới 2 600 m"],
+                answer: 2
+            },
+            {
+                q: "Trong đai ôn đới gió mùa trên núi, tất cả các tháng đều có nhiệt độ trung bình như thế nào?",
+                options: ["Trên 25°C", "Dưới 25°C", "Dưới 20°C", "Dưới 15°C"],
+                answer: 3
+            },
+            {
+                q: "Nước ta có khoảng bao nhiêu con sông dài trên 10 km?",
+                options: ["1 360 con sông", "2 360 con sông", "3 260 con sông", "4 000 con sông"],
+                answer: 1
+            },
+            {
+                q: "Hai hướng chảy chính của sông ngòi nước ta là gì?",
+                options: ["Đông – tây và bắc – nam", "Tây nam – đông bắc và vòng cung", "Tây bắc – đông nam và vòng cung", "Bắc – nam và tây bắc – đông nam"],
+                answer: 2
+            },
+            {
+                q: "Mạng lưới sông ngòi của hệ thống sông Hồng có dạng gì?",
+                options: ["Hình lông chim", "Hình nan quạt", "Hình mạng lưới", "Hình cành cây"],
+                answer: 1
+            },
+            {
+                q: "Hai phụ lưu chính của hệ thống sông Hồng hội tụ tại Thanh Miếu (Phú Thọ) là những sông nào?",
+                options: ["Sông Tiền và sông Hậu", "Sông Đà và sông Lô", "Sông Mã và sông Cả", "Sông Cầu và sông Thương"],
+                answer: 1
+            },
+            {
+                q: "Mùa lũ của hệ thống sông Thu Bồn diễn ra từ tháng mấy đến tháng mấy?",
+                options: ["Tháng 6 đến tháng 10", "Tháng 7 đến tháng 11", "Tháng 9 đến tháng 12", "Tháng 11 đến tháng 4"],
+                answer: 2
+            },
+            {
+                q: "Hệ thống sông lớn nhất nước ta hiện nay là hệ thống sông nào?",
+                options: ["Hệ thống sông Hồng", "Hệ thống sông Mê Công", "Hệ thống sông Đồng Nai", "Hệ thống sông Thái Bình"],
+                answer: 1
+            },
+            {
+                q: "Nhiệt độ trung bình năm trên phạm vi toàn quốc trong giai đoạn 1958 – 2018 có xu thế nào?",
+                options: ["Giảm 0,89°C", "Tăng trung bình 0,89°C", "Không thay đổi", "Tăng trung bình 2,5°C"],
+                answer: 1
+            },
+            {
+                q: "Sa Pa (Lào Cai) có độ cao khoảng bao nhiêu mét so với mực nước biển?",
+                options: ["Khoảng 500 m", "Khoảng 1 000 m", "Khoảng 1 600 m", "Khoảng 2 600 m"],
+                answer: 2
+            },
+            {
+                q: "Giải pháp nào sau đây là giải pháp giảm nhẹ biến đổi khí hậu?",
+                options: ["Sử dụng tiết kiệm năng lượng", "Thay đổi cơ cấu mùa vụ", "Nâng cấp đê điều chống ngập", "Rèn luyện kĩ năng bơi lội"],
+                answer: 0
+            },
+
+            // --- PHẦN 2: 12 CÂU THÔNG HIỂU ---
+            {
+                q: "Vào đầu mùa hạ, gió Tây khô nóng (hiệu ứng phơn) gây thời tiết khô nóng cho khu vực nào?",
+                options: ["Đồng bằng sông Cửu Long", "Phía đông dãy Trường Sơn và phía nam khu vực Tây Bắc", "Toàn bộ miền Bắc và Đông Bắc Bộ", "Vùng ven biển Nam Bộ"],
+                answer: 1
+            },
+            {
+                q: "Giữa và cuối mùa hạ, yếu tố nào kết hợp với gió mùa Tây Nam tạo nên thời tiết nóng ẩm, mưa nhiều trên cả nước?",
+                options: ["Tín phong bán cầu Bắc", "Áp cao Xi-bia", "Dải hội tụ nhiệt đới", "Gió mùa Đông Bắc"],
+                answer: 2
+            },
+            {
+                q: "Đặc điểm nổi bật của miền khí hậu phía Nam (từ dãy Bạch Mã trở vào) là gì?",
+                options: ["Có mùa đông lạnh, biên độ nhiệt năm lớn", "Nhiệt độ TB năm trên 25°C, không có tháng nào dưới 20°C", "Chỉ có một mùa mưa quanh năm", "Biên độ nhiệt năm rất lớn (trên 9°C)"],
+                answer: 1
+            },
+            {
+                q: "Lũ ở hệ thống sông Mê Công lên chậm và xuống chậm chủ yếu là do nguyên nhân nào?",
+                options: ["Mạng lưới sông hình nan quạt và ít mưa", "Mạng lưới hình lông chim và được điều tiết bởi hồ Tôn-lê Sáp", "Độ dốc lòng sông lớn, ngắn và dốc", "Bị chặn bởi nhiều dãy núi cao ven biển"],
+                answer: 1
+            },
+            {
+                q: "Mùa lũ của hệ thống sông Thu Bồn (tháng 9 – tháng 12) chủ yếu do nguyên nhân nào?",
+                options: ["Băng tan từ vùng núi cao", "Phù hợp với mùa mưa thu đông và mùa bão", "Do ảnh hưởng trực tiếp của gió mùa Đông Bắc khô", "Do triều cường dâng cao vào mùa xuân"],
+                answer: 1
+            },
+            {
+                q: "Nhờ yếu tố khí hậu nào mà nước ta có thể trồng được các loại cây có nguồn gốc cận nhiệt và ôn đới (chè, lê, mận, rau ưa lạnh)?",
+                options: ["Lượng mưa trung bình năm rất lớn", "Gió mùa đông lạnh và sự phân hoá khí hậu theo đai cao", "Số giờ nắng cao quanh năm ở miền Nam", "Ảnh hưởng của hiệu ứng phơn đầu mùa hạ"],
+                answer: 1
+            },
+            {
+                q: "Tác động của biến đổi khí hậu đối với thuỷ văn nước ta biểu hiện rõ nhất qua điều gì?",
+                options: ["Lưu lượng nước sông ổn định quanh năm", "Sự chênh lệch lưu lượng giữa mùa lũ và mùa cạn ngày càng gia tăng", "Tất cả các dòng sông đều mở rộng lòng sông", "Mực nước ngầm tăng đều trên toàn quốc"],
+                answer: 1
+            },
+            {
+                q: "Biến đổi khí hậu gây tác động như thế nào đến các loài thực vật nguồn gốc cận nhiệt và ôn đới ở nước ta?",
+                options: ["Mở rộng diện tích phân bố xuống đồng bằng", "Thu hẹp diện tích phân bố của chúng", "Không có sự thay đổi nào đáng kể", "Tăng tốc độ sinh trưởng ở vùng ven biển"],
+                answer: 1
+            },
+            {
+                q: "Nhiệt độ tăng và hạn hán kéo dài do biến đổi khí hậu gây hậu quả gì đối với thổ nhưỡng (đất đai)?",
+                options: ["Đất khô hạn, hoang mạc hoá, suy giảm độ phì", "Đất trở nên màu mỡ hơn nhờ phù sa", "Giảm hoàn toàn hiện tượng xói mòn ở đồi núi", "Ngăn chặn xâm nhập mặn ở vùng ven biển"],
+                answer: 0
+            },
+            {
+                q: "Vào mùa lũ, hệ thống sông Hồng có đặc điểm dòng chảy như thế nào?",
+                options: ["Chiếm khoảng 20% lượng nước cả năm", "Lên chậm và xuống chậm", "Kéo dài từ tháng 6 đến tháng 10, khi mưa lớn lũ lên nhanh", "Không có hiện tượng ngập lụt"],
+                answer: 2
+            },
+            {
+                q: "Khí hậu nhiệt đới ẩm gây ra khó khăn nào sau đây cho sản xuất nông nghiệp ở nước ta?",
+                options: ["Cây trồng không thể phát triển quanh năm", "Môi trường nóng ẩm thuận lợi cho sâu, bệnh hại phát triển", "Không có khả năng tăng vụ trong năm", "Thiếu hoàn toàn nguồn nước tưới"],
+                answer: 1
+            },
+            {
+                q: "Việc xây dựng các hồ chứa (Hoà Bình, Sơn La...) trên lưu vực sông Hồng nhằm mục đích gì?",
+                options: ["Chỉ để phát triển du lịch nghỉ dưỡng", "Phục vụ đa mục tiêu: thuỷ điện, điều tiết lũ, cấp nước tưới, sinh hoạt...", "Chỉ để nuôi trồng thuỷ sản nước mặn", "Ngăn chặn hoàn toàn giao thông đường thuỷ"],
+                answer: 1
+            },
+
+            // --- PHẦN 3: 8 CÂU VẬN DỤNG ---
+            {
+                q: "Dựa vào số liệu: Trạm Lạng Sơn có nhiệt độ tháng cao nhất 27,1°C, tháng thấp nhất 13,1°C. Biên độ nhiệt năm của trạm Lạng Sơn là bao nhiêu?",
+                options: ["12,0°C", "14,0°C", "15,5°C", "40,2°C"],
+                answer: 1
+            },
+            {
+                q: "Dựa vào số liệu: Trạm Cà Mau có nhiệt độ tháng cao nhất 28,5°C, tháng thấp nhất 25,6°C. Biên độ nhiệt năm của trạm Cà Mau là bao nhiêu?",
+                options: ["2,9°C", "3,5°C", "1,9°C", "5,4°C"],
+                answer: 0
+            },
+            {
+                q: "Tính chênh lệch nhiệt độ trung bình năm giữa trạm Tân Sơn Hoà (28,1°C) và trạm Điện Biên (22,2°C).",
+                options: ["4,9°C", "5,9°C", "6,1°C", "5,1°C"],
+                answer: 1
+            },
+            {
+                q: "Tính chênh lệch tổng lượng mưa năm giữa trạm Móng Cái (2 661 mm) và trạm Láng (1 670 mm).",
+                options: ["891 mm", "991 mm", "1 091 mm", "981 mm"],
+                answer: 1
+            },
+            {
+                q: "Vì sao hoạt động du lịch biển ở Sầm Sơn (Thanh Hoá), Cửa Lò (Nghệ An) chủ yếu diễn ra vào mùa hạ?",
+                options: ["Vì mùa đông ở đây có bão liên tục", "Vì thuộc miền khí hậu phía Bắc có mùa đông lạnh", "Vì mùa hạ không có sóng biển", "Vì thuộc miền khí hậu phía Nam nóng quanh năm"],
+                answer: 1
+            },
+            {
+                q: "Vì sao du lịch biển ở Phú Quốc (An Giang), Mũi Né (Lâm Đồng) có thể diễn ra gần như quanh năm?",
+                options: ["Vì nằm ở vùng núi cao mát mẻ", "Vì thuộc miền khí hậu phía Nam có thời tiết nóng quanh năm", "Vì có mùa đông lạnh kéo dài", "Vì ít chịu ảnh hưởng của biển"],
+                answer: 1
+            },
+            {
+                q: "Tại sao việc sử dụng tổng hợp tài nguyên nước ở lưu vực sông Cửu Long cần cải tạo, mở rộng hệ thống kênh rạch?",
+                options: ["Chỉ để phục vụ xây dựng nhà máy thuỷ điện lớn", "Vừa cấp nước sinh hoạt, trồng trọt, giao thông vừa giúp tiêu lũ, thau chua, rửa mặn", "Để làm giảm lượng phù sa xuống đồng bằng", "Để ngăn nước biển dâng bằng tường bê tông"],
+                answer: 1
+            },
+            {
+                q: "Trong các hành động sau, đâu là giải pháp thích ứng thiết thực của học sinh và người dân đối với biến đổi khí hậu?",
+                options: ["Rèn luyện kĩ năng bơi lội, phòng điện giật khi mưa lũ và dùng giống cây chịu hạn – mặn", "Đốt rác thải sinh hoạt ngay tại nhà", "Chặt phá rừng đầu nguồn để lấy đất làm rẫy", "Xả nước thải trực tiếp xuống sông ngòi"],
+                answer: 0
+            }
+        ];
+
+        // --- HỆ THỐNG ĐA MÃ ĐỀ (SHUFFLE CÓ SEED CỐ ĐỊNH) ---
+        function mulberry32(a) {
+            return function() {
+                var t = a += 0x6D2B79F5;
+                t = Math.imul(t ^ t >>> 15, t | 1);
+                t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            }
+        }
+
+        function generateExamQuestions(examCode) {
+            const seed = parseInt(examCode, 10) || 101;
+            const rand = mulberry32(seed * 9973);
+
+            // Nhân bản câu hỏi
+            let cloned = BASE_QUESTIONS.map((item, idx) => ({
+                id: idx + 1,
+                q: item.q,
+                options: [...item.options],
+                answer: item.answer
+            }));
+
+            // Xáo trộn thứ tự câu hỏi theo mã đề
+            for (let i = cloned.length - 1; i > 0; i--) {
+                const j = Math.floor(rand() * (i + 1));
+                [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+            }
+
+            // Xáo trộn thứ tự đáp án A, B, C, D trong từng câu
+            cloned.forEach(item => {
+                const correctText = item.options[item.answer];
+                for (let i = item.options.length - 1; i > 0; i--) {
+                    const j = Math.floor(rand() * (i + 1));
+                    [item.options[i], item.options[j]] = [item.options[j], item.options[i]];
+                }
+                item.answer = item.options.indexOf(correctText);
+            });
+
+            return cloned;
+        }
+
+        // --- BIẾN TRẠNG THÁI ---
+        const EXAM_DURATION = 20 * 60; // 20 phút = 1200 giây
+        const ZALO_PHONE = "0917854679";
+        const OPTION_LETTERS = ["A", "B", "C", "D"];
+
+        let currentCode = null;
+        let currentQuestions = [];
+        let timerInterval = null;
+        let timeLeft = EXAM_DURATION;
+        let studentName = "";
+        let studentClass = "";
+        let isSubmitted = false;
+
+        // --- HÀM HIỂN THỊ THÔNG BÁO (THAY THẾ ALERT) ---
+        function showToast(title, message, icon = "⚠️") {
+            document.getElementById("toast-title").innerText = title;
+            document.getElementById("toast-message").innerText = message;
+            document.getElementById("toast-icon").innerText = icon;
+            document.getElementById("toast-modal").classList.remove("hidden");
+        }
+        document.getElementById("toast-close").addEventListener("click", () => {
+            document.getElementById("toast-modal").classList.add("hidden");
+        });
+
+        // --- KHÓA LOCAL STORAGE THEO MÃ ĐỀ ---
+        function getStorageKey(code) {
+            return `dialy8_exam_done_${code}`;
+        }
+
+        function getSavedResult(code) {
+            try {
+                const data = localStorage.getItem(getStorageKey(code));
+                return data ? JSON.parse(data) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveResult(code, resultObj) {
+            try {
+                localStorage.setItem(getStorageKey(code), JSON.stringify(resultObj));
+            } catch (e) {
+                console.warn("Không thể lưu localStorage:", e);
+            }
+        }
+
+        // --- KHỞI TẠO TRANG ---
+        window.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            const made = params.get("made");
+            const validCodes = ["101", "102", "103", "104"];
+
+            if (made && validCodes.includes(made)) {
+                currentCode = made;
+                initStartScreen();
+            } else {
+                // Nếu không có ?made=..., hiện màn hình chọn mã đề
+                document.getElementById("screen-select").classList.remove("hidden");
+                document.title = "Ôn tập Địa lí 8 - Chọn mã đề";
+                document.getElementById("header-title").innerText = "Ôn tập Địa lí 8";
+            }
+        });
+
+        function initStartScreen() {
+            const titleText = `Mã đề ${currentCode}_Ôn tập`;
+            document.title = titleText;
+            document.getElementById("header-title").innerText = titleText;
+            document.getElementById("start-title").innerText = titleText;
+            document.getElementById("screen-select").classList.add("hidden");
+            document.getElementById("screen-start").classList.remove("hidden");
+
+            currentQuestions = generateExamQuestions(currentCode);
+
+            // Kiểm tra xem thiết bị này đã làm bài chưa
+            const saved = getSavedResult(currentCode);
+            if (saved) {
+                document.getElementById("already-done-alert").classList.remove("hidden");
+                document.getElementById("start-form").classList.add("hidden");
+                document.getElementById("btn-view-old-result").onclick = () => {
+                    renderResultScreen(saved);
+                };
+            } else {
+                document.getElementById("already-done-alert").classList.add("hidden");
+                document.getElementById("start-form").classList.remove("hidden");
+            }
+        }
+
+        // Hàm chọn mã đề trực tiếp (không cần tải lại trang)
+        window.selectExamCode = function(code) {
+            currentCode = code;
+            try {
+                const newUrl = window.location.pathname + `?made=${code}`;
+                window.history.pushState({ made: code }, "", newUrl);
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn pushState trong chế độ preview/file nội bộ
+            }
+            initStartScreen();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        // --- BẮT ĐẦU LÀM BÀI ---
+        document.getElementById("start-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            studentName = document.getElementById("student-name").value.trim();
+            studentClass = document.getElementById("student-class").value.trim();
+
+            if (!studentName || !studentClass) {
+                showToast("Thiếu thông tin", "Vui lòng nhập đầy đủ Họ tên và Lớp trước khi bắt đầu làm bài.");
+                return;
+            }
+
+            // Ẩn màn hình start, hiện màn hình làm bài
+            document.getElementById("screen-start").classList.add("hidden");
+            document.getElementById("screen-quiz").classList.remove("hidden");
+            document.getElementById("timer-container").classList.remove("hidden");
+            document.getElementById("progress-wrapper").classList.remove("hidden");
+
+            document.getElementById("quiz-student-info").innerText = `${studentName} – Lớp ${studentClass}`;
+
+            renderQuestions();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        // --- RENDER 40 CÂU HỎI ---
+        function renderQuestions() {
+            const container = document.getElementById("questions-container");
+            container.innerHTML = "";
+
+            currentQuestions.forEach((item, index) => {
+                const qNum = index + 1;
+                const card = document.createElement("div");
+                card.id = `q-card-${index}`;
+                card.className = "bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 transition";
+
+                let optionsHtml = "";
+                item.options.forEach((optText, optIdx) => {
+                    const inputId = `q_${index}_opt_${optIdx}`;
+                    optionsHtml += `
+                        <div class="relative">
+                            <input type="radio" id="${inputId}" name="question_${index}" value="${optIdx}"
+                                class="option-radio sr-only" onchange="updateProgress()">
+                            <label for="${inputId}"
+                                class="option-label flex items-start gap-3 p-3 sm:p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-100 cursor-pointer text-sm sm:text-base">
+                                <span class="w-6 h-6 rounded-full bg-white border border-slate-300 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                                    ${OPTION_LETTERS[optIdx]}
+                                </span>
+                                <span class="leading-snug">${optText}</span>
+                            </label>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="mb-3">
+                        <span class="inline-block px-2 py-0.5 bg-blue-100 text-blue-800 text-xs font-bold rounded-md mr-1.5">Câu ${qNum}</span>
+                        <span class="font-semibold text-slate-900 text-sm sm:text-base leading-relaxed">${item.q}</span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2.5">
+                        ${optionsHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            updateProgress();
+        }
+
+        // --- CẬP NHẬT TIẾN ĐỘ ---
+        window.updateProgress = function() {
+            let answered = 0;
+            currentQuestions.forEach((_, idx) => {
+                const checked = document.querySelector(`input[name="question_${idx}"]:checked`);
+                const card = document.getElementById(`q-card-${idx}`);
+                if (checked) {
+                    answered++;
+                    if (card) card.classList.remove("border-red-400", "ring-2", "ring-red-100");
+                }
+            });
+            document.getElementById("answered-count").innerText = `${answered} / ${currentQuestions.length}`;
+            const pct = (answered / currentQuestions.length) * 100;
+            document.getElementById("progress-bar").style.width = `${pct}%`;
+
+            const warnEl = document.getElementById("submit-warning");
+            if (answered < currentQuestions.length) {
+                warnEl.innerText = `Bạn còn ${currentQuestions.length - answered} câu chưa trả lời. Hãy hoàn thành đủ 40 câu để nộp bài.`;
+            } else {
+                warnEl.innerText = "✅ Bạn đã hoàn thành đủ 40 câu hỏi. Có thể nộp bài ngay!";
+                warnEl.className = "text-sm text-emerald-700 font-semibold";
+            }
+        };
+
+        // --- ĐỒNG HỒ ĐẾM NGƯỢC 20 PHÚT ---
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam(true); // Tự động nộp bài khi hết giờ
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(Math.max(0, timeLeft) / 60);
+            const s = Math.max(0, timeLeft) % 60;
+            const display = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+            document.getElementById("timer-display").innerText = display;
+
+            if (timeLeft <= 120) { // Dưới 2 phút đổi màu đỏ cảnh báo
+                const container = document.getElementById("timer-container");
+                container.classList.remove("bg-amber-50", "border-amber-200", "text-amber-800");
+                container.classList.add("bg-red-50", "border-red-300", "text-red-700");
+            }
+        }
+
+        // --- NỘP BÀI CHỦ ĐỘNG ---
+        document.getElementById("btn-submit-quiz").addEventListener("click", () => {
+            if (isSubmitted) return;
+            // Kiểm tra đã làm đủ 40 câu chưa
+            const unansweredIndices = [];
+            currentQuestions.forEach((_, idx) => {
+                if (!document.querySelector(`input[name="question_${idx}"]:checked`)) {
+                    unansweredIndices.push(idx);
+                }
+            });
+
+            if (unansweredIndices.length > 0) {
+                const firstMissing = unansweredIndices[0];
+                const card = document.getElementById(`q-card-${firstMissing}`);
+                if (card) {
+                    card.classList.add("border-red-400", "ring-2", "ring-red-100");
+                    card.scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+                showToast(
+                    "Chưa hoàn thành bài làm",
+                    `Bạn còn ${unansweredIndices.length} câu chưa chọn đáp án (câu đầu tiên là câu ${firstMissing + 1}). Vui lòng hoàn thành đủ 40 câu trước khi nộp bài!`
+                );
+                return;
+            }
+
+            submitExam(false);
+        });
+
+        // --- CHẤM ĐIỂM & LƯU KẾT QUẢ ---
+        function submitExam(isAuto = false) {
+            if (isSubmitted) return;
+            isSubmitted = true;
+            clearInterval(timerInterval);
+
+            const userAnswers = [];
+            let correctCount = 0;
+
+            currentQuestions.forEach((item, idx) => {
+                const checked = document.querySelector(`input[name="question_${idx}"]:checked`);
+                const val = checked ? parseInt(checked.value, 10) : -1;
+                userAnswers.push(val);
+                if (val === item.answer) {
+                    correctCount++;
+                }
+            });
+
+            const score = ((correctCount / currentQuestions.length) * 10).toFixed(2);
+            const now = new Date();
+            const submitTime = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")} - ${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+
+            const resultObj = {
+                code: currentCode,
+                name: studentName,
+                className: studentClass,
+                score: score,
+                correctCount: correctCount,
+                total: currentQuestions.length,
+                userAnswers: userAnswers,
+                submitTime: submitTime,
+                isAuto: isAuto
+            };
+
+            saveResult(currentCode, resultObj);
+            renderResultScreen(resultObj);
+
+            if (isAuto) {
+                showToast("Hết giờ làm bài!", "Hệ thống đã tự động nộp bài và ghi nhận kết quả của bạn.", "⏰");
+            }
+        }
+
+        // --- HIỂN THỊ MÀN HÌNH KẾT QUẢ & ĐÁP ÁN ---
+        function renderResultScreen(res) {
+            document.getElementById("screen-start").classList.add("hidden");
+            document.getElementById("screen-quiz").classList.add("hidden");
+            document.getElementById("timer-container").classList.add("hidden");
+            document.getElementById("progress-wrapper").classList.add("hidden");
+            document.getElementById("screen-result").classList.remove("hidden");
+
+            document.getElementById("result-score").innerText = res.score;
+            document.getElementById("result-meta").innerText = `Mã đề ${res.code}_Ôn tập` + (res.isAuto ? " (Tự động nộp khi hết giờ)" : "");
+            document.getElementById("res-name").innerText = res.name;
+            document.getElementById("res-class").innerText = res.className;
+            document.getElementById("res-correct").innerText = `${res.correctCount} / ${res.total}`;
+            document.getElementById("res-time").innerText = res.submitTime;
+
+            // Render chi tiết từng câu
+            const reviewContainer = document.getElementById("review-container");
+            reviewContainer.innerHTML = "";
+
+            currentQuestions.forEach((item, idx) => {
+                const uAns = res.userAnswers[idx];
+                const isCorrect = uAns === item.answer;
+                const card = document.createElement("div");
+                card.className = `bg-white rounded-2xl p-4 border ${isCorrect ? "border-emerald-200" : "border-red-200"} shadow-sm`;
+
+                const userText = uAns === -1 ? "Chưa chọn" : `${OPTION_LETTERS[uAns]}. ${item.options[uAns]}`;
+                const correctText = `${OPTION_LETTERS[item.answer]}. ${item.options[item.answer]}`;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <p class="font-semibold text-slate-900 text-sm sm:text-base">
+                            <span class="font-bold text-blue-700">Câu ${idx + 1}:</span> ${item.q}
+                        </p>
+                        <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${isCorrect ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}">
+                            ${isCorrect ? "Đúng" : "Sai"}
+                        </span>
+                    </div>
+                    <div class="text-xs sm:text-sm space-y-1">
+                        <p class="${isCorrect ? "text-emerald-700 font-medium" : "text-red-600"}">
+                            • Bạn chọn: <strong>${userText}</strong>
+                        </p>
+                        ${!isCorrect ? `<p class="text-emerald-700 font-medium">• Đáp án đúng: <strong>${correctText}</strong></p>` : ""}
+                    </div>
+                `;
+                reviewContainer.appendChild(card);
+            });
+
+            // Gắn sự kiện Copy & Mở Zalo
+            document.getElementById("btn-zalo").onclick = () => {
+                const textToCopy = `[KẾT QUẢ ÔN TẬP ĐỊA LÍ 8]\nMã đề: ${res.code}_Ôn tập\nHọ và tên: ${res.name}\nLớp: ${res.className}\nSố câu đúng: ${res.correctCount}/${res.total}\nĐiểm số: ${res.score}/10\nThời gian nộp: ${res.submitTime}`;
+
+                // Dùng document.execCommand('copy') đảm bảo chạy mượt trên cả iframe và iPhone
+                const textArea = document.createElement("textarea");
+                textArea.value = textToCopy;
+                textArea.style.position = "fixed";
+                textArea.style.left = "-9999px";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand("copy");
+                    document.getElementById("copy-feedback").classList.remove("hidden");
+                } catch (err) {
+                    showToast("Thông báo", "Không thể tự động copy. Vui lòng chụp màn hình kết quả gửi Zalo thầy nhé!");
+                }
+                document.body.removeChild(textArea);
+
+                // Mở thẳng khung chat Zalo của thầy
+                setTimeout(() => {
+                    window.open(`https://zalo.me/${ZALO_PHONE}`, "_blank");
+                }, 400);
+            };
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    </script>
+</body>
+</html>
